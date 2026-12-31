@@ -3,7 +3,7 @@
 Sistema de trabajo de un **gestor de conocimiento ferroviario** en español. Cubre:
 
 - **Flotas**: máquinas (locomotoras, automotores, unidades) y componentes (bogies, ejes,
-  frenos, pantógrafos, etc.), mantenimiento, disponibilidad y fiabilidad.
+  frenos, motores, pantógrafos, etc.), mantenimiento, disponibilidad y fiabilidad.
 - **Líneas y horarios**: líneas, estaciones, servicios, horarios, material asignado y
   versiones.
 - **Gestión de circulación**: servicios programados, incidencias, restricciones y análisis
