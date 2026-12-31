@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cercanías València · horarios × flota × puntualidad (panel local, datos no oficiales)</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1b2430; --muted:#5b6978; --line:#dbe1e9;
+    --accent:#0b5cab; --ok:#1d7a46; --okbg:#e6f4ec; --mid:#8a5a00; --midbg:#fdf1d8;
+    --bad:#b3261e; --badbg:#fde8e6; --nd:#5b6978; --ndbg:#eceff3; --warn:#fff6da; --warnline:#e0b400;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header.top{background:#12263d;color:#fff;padding:20px 24px 16px}
+  header.top h1{margin:0 0 4px;font-size:22px;letter-spacing:.2px}
+  header.top p{margin:0;color:#c3d3e6;font-size:13px}
+  .wrap{max-width:1200px;margin:0 auto;padding:16px 20px 48px}
+  .banner{background:var(--warn);border:1px solid var(--warnline);border-left-width:6px;border-radius:8px;padding:12px 14px;margin:14px 0;font-size:13.5px}
+  .banner strong{color:#6b4e00}
+  .banner.blue{background:#e8f1fb;border-color:#7fb0e0}
+  .banner.blue strong{color:#0b4a86}
+  h2{font-size:18px;margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  h3{font-size:15px;margin:18px 0 6px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  code{background:#eef2f7;border-radius:4px;padding:0 4px;font-size:12.5px}
+  a{color:var(--accent)}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+  nav.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none;font-size:13px}
+  nav.toc a:hover{border-color:var(--accent)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card h3{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:16px}
+  .card .kv{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:13px}
+  .card .kv dt{color:var(--muted)}
+  .card .kv dd{margin:0}
+
+  .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#eef2f7;color:var(--ink)}
+  .badge.line{background:#0b5cab;border-color:#0b5cab;color:#fff}
+  .badge.ok{background:var(--okbg);border-color:#9dd3b3;color:var(--ok)}
+  .badge.mid{background:var(--midbg);border-color:#e3c27c;color:var(--mid)}
+  .badge.bad{background:var(--badbg);border-color:#eda9a3;color:var(--bad)}
+  .badge.nd{background:var(--ndbg);border-color:#c9d2dc;color:var(--nd)}
+  .badge.borrador{background:#f0edf9;border-color:#c7bce6;color:#4d3b8c}
+  .badge.tren{background:#e8f1fb;border-color:#9cc3e8;color:#0b4a86}
+  .badge.bus{background:#fdf1d8;border-color:#e3c27c;color:#7a5200}
+
+  .score{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700;border:1px solid}
+  .score.ok{background:var(--okbg);color:var(--ok);border-color:#9dd3b3}
+  .score.mid{background:var(--midbg);color:var(--mid);border-color:#e3c27c}
+  .score.bad{background:var(--badbg);color:var(--bad);border-color:#eda9a3}
+  .score.nd{background:var(--ndbg);color:var(--nd);border-color:#c9d2dc;font-weight:600}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 14px}
+  .filtros button{background:#eef2f7;border:1px solid var(--line);border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .filtros button.act{border-color:var(--accent);color:#fff;background:var(--accent);font-weight:600}
+  .filtros select,.filtros input{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .filtros input{min-width:190px}
+
+  article.svc{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+  article.svc > header{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line)}
+  article.svc .svc-title{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+  article.svc .svc-meta{padding:8px 14px 0;font-size:13px;color:var(--muted)}
+  article.svc .svc-meta b{color:var(--ink)}
+  article.svc .svc-series{padding:6px 14px 0;font-size:13px}
+  article.svc .svc-series .sin{color:var(--nd);font-style:italic}
+  .tabla-wrap{overflow-x:auto;padding:8px 14px 12px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+  th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{background:#eef2f7;font-weight:600;position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:nth-child(even) td{background:#fafbfd}
+  td.nd{color:var(--nd);font-style:italic}
+  tr.fin td{font-weight:700}
+  details.notas{margin:0 14px 12px}
+  details.notas summary{cursor:pointer;font-size:13px;color:var(--accent)}
+  details.notas p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .punto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  .punto.ok{background:var(--ok)} .punto.mid{background:#d19600} .punto.bad{background:var(--bad)} .punto.nd{background:#aab6c3}
+
+  .fuente-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .fuente-box ul{margin:6px 0 0;padding-left:20px;font-size:13px}
+  .fetch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .fetch input{flex:1 1 320px;min-width:220px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+  .fetch button{padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+  pre#res-fuente{background:#0f1c2b;color:#d7e3f0;border-radius:8px;padding:10px;font-size:12.5px;white-space:pre-wrap;margin:10px 0 0}
+
+  footer.pie{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  @media print{header.top{background:#fff;color:#000} .filtros,nav.toc,.fetch{display:none} body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cercanías València · horarios × flota × puntualidad</h1>
+  <p>Panel local de conocimiento · un solo archivo HTML, sin dependencias · datos del workspace (<code>data/lineas/horarios.json</code>, <code>data/flota/maquinas.json</code>) · estado <strong>por_confirmar / borrador</strong></p>
+</header>
+
+<div class="wrap">
+
+  <div class="banner">
+    <strong>AVISO · DATOS NO OFICIALES.</strong> Los horarios y los puntos kilométricos provienen de agregadores públicos y de esquemas de Wikipedia (consulta 2026-12-31, estado <code>por_confirmar</code>); la flota son cifras agregadas de prensa oficial de agosto de 2026 (estado <code>por_confirmar</code>); los scores de puntualidad son estimaciones de terceros no oficiales. <strong>No es horario oficial, no sirve para planificar viajes ni para operar trenes.</strong> Este panel no está conectado a fuentes oficiales (ver sección 5).
+  </div>
+
+  <div class="banner blue" id="frescura">
+    <strong>DATOS ESTÁTICOS · ESTO NO ES TIEMPO REAL.</strong> Este HTML lleva los datos escritos dentro, tomados el <b>2026‑12‑31</b>. Si lo abres mañana (1 de enero) seguirás viendo exactamente lo mismo: <b>no cambia solo</b>. La «foto instantánea» es del 31‑12 a las 08:00; la ventana de «30 días» va del 27‑11 al 26‑12 (radardetrenes). Para ver datos del 1 de enero hay que repetir la consulta a las fuentes y regenerar el archivo. El botón «Probar conexión» de la sección 5 no actualiza ningún dato.
+  </div>
+
+  <nav class="toc">
+    <a href="#frescura">Frescura de los datos</a>
+    <a href="#s1">1. Cuadro por línea</a>
+    <a href="#s2">2. Cruce línea × serie</a>
+    <a href="#s3">3. Servicios y paradas</a>
+    <a href="#s4">4. Puntualidad</a>
+    <a href="#s5">5. Fuentes oficiales</a>
+    <a href="#s6">6. Trazabilidad</a>
+  </nav>
+
+  <h2 id="s1">1. Cuadro por línea</h2>
+  <p class="small muted">Cada tarjeta cruza la línea con las series de flota que la operan (según <code>data/flota/maquinas.json</code>) y con el score de puntualidad disponible. <b>El reparto por servicio y por unidad individual no es público: «sin dato».</b></p>
+  <div class="cards" id="cards-lineas"></div>
+
+  <h2 id="s2">2. Cruce línea × serie</h2>
+  <div class="tabla-wrap" id="cruce"></div>
+
+  <h2 id="s3">3. Servicios y paradas (minutos y km acumulados)</h2>
+  <p class="small muted">Los <b>minutos</b> y los <b>kms</b> se acumulan desde la <b>primera parada del servicio</b> (campo <i>origen</i>), que no siempre es València‑Estació del Nord. Fuente de los PK: esquemas públicos no oficiales de Wikipedia (consulta 2026-12-31).</p>
+
+  <div class="filtros" role="group" aria-label="Filtros">
+    <span class="small muted"><b>Línea:</b></span>
+    <button data-linea="TODAS" class="act">Todas</button>
+    <button data-linea="C1">C1</button>
+    <button data-linea="C2">C2</button>
+    <button data-linea="C3">C3</button>
+    <button data-linea="C5">C5</button>
+    <button data-linea="C6">C6</button>
+    <span class="small muted" style="margin-left:10px"><b>Serie de flota:</b></span>
+    <select id="f-serie">
+      <option value="TODAS">Todas</option>
+    </select>
+    <span class="small muted" style="margin-left:10px"><b>Parada:</b></span>
+    <input id="f-texto" type="search" placeholder="p. ej. Silla, Xàtiva, Sagunt…">
+    <span id="f-cont" class="small muted"></span>
+  </div>
+
+  <div id="servicios"></div>
+
+  <h2 id="s4">4. Puntualidad (score): por sentido y conjunto</h2>
+  <div class="banner blue">
+    <strong>Cómo se construye el score.</strong> <b>Score por sentido</b> = % de llegadas puntuales al destino de ese sentido en los últimos 30 días (criterio Renfe: hasta 3 min de retraso), <code>radardetrenes.com</code>, 2026‑11‑27 a 2026‑12‑26; <b>conjunto</b> = total de la línea (todos los destinos medidos, ambos sentidos). Colores: <span class="badge ok">≥80</span> <span class="badge mid">60–79</span> <span class="badge bad">&lt;60</span>; <span class="badge nd">sin dato</span> cuando no hay medición. Es una <b>regla de este panel</b> (inferencia), no un indicador oficial. <b>No existe estadística pública por tren concreto:</b> el score de cada servicio es «sin dato»; se muestra el de su sentido y el de su línea.
+  </div>
+  <div class="tabla-wrap" id="tabla-sentido"></div>
+  <div class="tabla-wrap" id="tabla-instantaneo"></div>
+  <div class="tabla-wrap" id="tabla-30d"></div>
+  <div class="tabla-wrap" id="tabla-30d-alt"></div>
+
+  <details class="notas" id="det-paradas-sentido" style="margin:14px 0 0">
+    <summary>Puntualidad por parada y sentido · C1, C2, C3 y C6 · 30 días (radardetrenes.com)</summary>
+    <div class="tabla-wrap" id="tabla-paradas-sentido"></div>
+  </details>
+
+  <h2 id="s5">5. Conectado a fuentes oficiales: <span style="color:var(--mid)">no</span></h2>
+  <div class="banner">
+    <strong>No hay conexión con fuentes oficiales.</strong> Esta página es un archivo local: (a) el navegador bloquea las peticiones cruzadas (CORS) a los portales de Renfe/Adif desde <code>file://</code>; (b) los ficheros de Renfe son GTFS/GTFS‑RT en <b>protobuf</b> (requieren decodificador y no traen la puntualidad por tren de forma estable); (c) este workspace no tiene permisos de red para extraerlos. <b>Ningún dato del panel se ha obtenido de una fuente oficial en directo.</b> Si quieres datos oficiales, hay que descargar el fichero a mano, validarlo y pasarlo por <code>lineas-horarios</code> / <code>flotas</code>.
+  </div>
+  <div class="fuente-box">
+    <h3>Fuentes oficiales que habría que usar (enlaces)</h3>
+    <ul>
+      <li><a href="https://data.renfe.com" target="_blank" rel="noopener">data.renfe.com</a> — portal de datos abiertos de Renfe (GTFS y GTFS‑RT de Cercanías; ruta exacta del dataset a verificar en el portal).</li>
+      <li><a href="https://grupo.renfe.com/es/es/sala-de-prensa" target="_blank" rel="noopener">Renfe · sala de prensa y avisos</a>.</li>
+      <li><a href="https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/nota-metodologica-informe-puntualidad" target="_blank" rel="noopener">Renfe · nota metodológica de puntualidad</a> (criterio de cumplimiento horario).</li>
+      <li><a href="https://transportes.gob.es/ministerio/comunicacion/sala-prensa/mar-18082026-1247" target="_blank" rel="noopener">Ministerio de Transportes · nota de prensa 18‑08‑2026</a> (flota C1/C2/C6, ya usada en <code>maquinas.json</code>).</li>
+      <li><a href="https://grupo.renfe.com/es/es/sala-de-prensa/noticias/2026/08/preguntas-y-respuestas-sobre-la-mejora-de-la-capacidad-de-cercan" target="_blank" rel="noopener">Renfe · FAQ agosto 2026</a> (series 447, 464, 465).</li>
+      <li><a href="https://transportes.gob.es/recursos_mfom/paginabasica/recursos/191217-170728-if-sn_ciaf.pdf" target="_blank" rel="noopener">Ministerio · documento Serie 465 (PDF)</a>.</li>
+    </ul>
+    <h3>Fuentes no oficiales usadas para el score (consulta 2026‑12‑31)</h3>
+    <ul>
+      <li><a href="https://jesusiniesta.es/maps/live-train-map-spain/cercanias-valencia" target="_blank" rel="noopener">jesusiniesta.es · mapa en vivo Cercanías València</a> — foto de las 08:00 (31‑12‑2026).</li>
+      <li><a href="https://radardetrenes.com/cercanias/valencia/linea/c1-gandia-valencia-estacio-del-nord" target="_blank" rel="noopener">radardetrenes.com · C1</a>, <a href="https://radardetrenes.com/cercanias/valencia/linea/c2-moixent-mogente-valencia-estacio-del-nord" target="_blank" rel="noopener">C2</a>, <a href="https://radardetrenes.com/cercanias/valencia/linea/c3-utiel-valencia-estacio-del-nord" target="_blank" rel="noopener">C3</a>, <a href="https://radardetrenes.com/cercanias/valencia/linea/c6-castello-de-la-plana-valencia-estacio-del-nord" target="_blank" rel="noopener">C6</a> — estadísticas de 30 días.</li>
+      <li><a href="https://transportam.cat/es/lines/renfe-vlc-c1" target="_blank" rel="noopener">transportam.cat · C1</a> y <a href="https://transportam.cat/es/lines/renfe-vlc-c2" target="_blank" rel="noopener">C2</a> — criterio «&lt; 5 min».</li>
+      <li><a href="https://www.valenciaextra.com/es/v/directo/2026-12-31" target="_blank" rel="noopener">valenciaextra.com · directo 31‑12‑2026</a> — 100 % de puntualidad a las 07:00 y 08:00 y 5 avisos activos.</li>
+    </ul>
+
+    <h3>Prueba manual de un endpoint (opcional, no altera los datos)</h3>
+    <p class="small muted">Si tienes un endpoint JSON propio o un proxy que reenvíe el fichero oficial, pega la URL. La página solo muestra el estado de la petición: <b>no mezcla ni sustituye ningún dato</b>. Sin red o con CORS bloqueado devolverá error (es lo esperable en local). Para GTFS‑RT (protobuf) hace falta un decodificador, no incluido.</p>
+    <div class="fetch">
+      <input id="url-fuente" type="url" placeholder="https://…/avisos.json (proxy o fichero propio)">
+      <button id="btn-probar" type="button">Probar conexión</button>
+    </div>
+    <pre id="res-fuente">Sin probar. (No se ha realizado ninguna petición.)</pre>
+  </div>
+
+  <h2 id="s6">6. Trazabilidad</h2>
+  <div class="tabla-wrap" id="tabla-meta"></div>
+  <p class="small muted">Generado el 2026‑12‑31 a partir de <code>data/lineas/horarios.json</code> (versión <code>borrador-2026-12-31-publico</code>), <code>data/flota/maquinas.json</code> y datos públicos no oficiales de puntualidad. Para actualizar: modificar los JSON con los subagentes <code>lineas-horarios</code> / <code>flotas</code>, validar con <code>scripts/validar-proyecto.ps1</code> y regenerar este panel. C4 (fuera de servicio desde 03‑04‑2020) no tiene servicios.</p>
+
+  <footer class="pie">
+    Panel de conocimiento · datos <b>no oficiales</b> en estado <code>por_confirmar</code>/<code>borrador</code> · no válido para planificar viajes ni para operar trenes · sin conexión a fuentes oficiales.
+  </footer>
+</div>
+
+<script>
+/* =========================================================================
+   DATOS EMBEBIDOS (copia fiel de los JSON del workspace, consulta 2026-12-31)
+   ========================================================================= */
+const META = {
+  horarios: {
+    archivo: "data/lineas/horarios.json",
+    data_status: "por_confirmar",
+    version: "borrador-2026-12-31-publico",
+    updated_at: "2026-12-31",
+    fuente: `Horarios de muestra NO oficiales tomados el 2026-12-31 de agregadores que reproducen los ficheros GTFS/GTFS-RT públicos de Renfe (horariosvlc.es, mapadetrenes.com, trentribe.com, trenfiable.es, radardetrenes.com). No es horario oficial; no válido para planificar viajes; estado por_confirmar; sustituye a los servicios ficticios S-001..S-005. Puntos kilométricos (PK) de estaciones tomados el 2026-12-31 de esquemas públicos NO oficiales en Wikipedia: artículos de las líneas C-1, C-2, C-3, C-5 y C-6, artículos de estación y artículo de la línea Valencia-Tarragona (línea 600); los kms son diferencias de PK desde la primera parada de cada servicio.`,
+    criterio: `minutos = diferencia entre la hora de la parada y la de la primera parada del servicio (origen del servicio, no siempre València Nord). kms = PK de la estación menos PK de la primera parada; PK según esquemas de Wikipedia (no oficial). Decimales con punto. 'sin dato' cuando la fuente no da hora. C4 (fuera de servicio) no tiene servicios.`,
+    notas: `Renfe publicó avisos de 'nuevos horarios a partir del 21-12-2026' en C1, C2, C3 y C6, y de servicio reducido en Navidad (24, 25, 31 dic y 1 ene). Datos de muestra de agregadores públicos; no oficiales; no válidos para planificar viajes.`
+  },
+  flota: {
+    archivo: "data/flota/maquinas.json",
+    data_status: "por_confirmar",
+    updated_at: "2026-12-31",
+    fuente: `Contiene únicamente el array 'flota_series' con cifras AGREGADAS por serie del núcleo de Cercanías de Valencia (líneas C1, C2 y C6) a agosto de 2026, tomadas de fuentes públicas: Ministerio de Transportes y Movilidad Sostenible (nota de prensa 18-08-2026), Renfe (sala de prensa, agosto 2026, FAQ sobre los trenes que se incorporan a Cercanías Valencia), documento del Ministerio sobre la Serie 465, y fuentes NO oficiales de contraste (Wikipedia y Railin.net) consultadas el 2026-12-31. No existen datos públicos de unidades individuales (número de unidad, kilometraje, mantenimiento, base o depósito, reparto por línea): «sin dato».`
+  },
+  lineas: {
+    C1: { ruta: "València-Estació del Nord – Gandia", fuente: "jesusiniesta.es (mapa en vivo, 31-12-2026, no oficial)" },
+    C2: { ruta: "L'Alcúdia de Crespins – València-Estació del Nord", fuente: "jesusiniesta.es (mapa en vivo, 31-12-2026, no oficial)" },
+    C3: { ruta: "València-La Font de Sant Lluís – Buñol (autobús Buñol–Utiel)", fuente: "jesusiniesta.es (mapa en vivo, 31-12-2026, no oficial)" },
+    C4: { ruta: "sin dato", estado: "fuera de servicio desde 03-04-2020", fuente: "informe reports/lineas/2026-12-31-lineas-cercanias-valencia.md" },
+    C5: { ruta: "Puçol – Caudiel (autobús, plan alternativo)", fuente: "jesusiniesta.es (mapa en vivo, 31-12-2026, no oficial)" },
+    C6: { ruta: "València-Estació del Nord – Castelló de la Plana", fuente: "jesusiniesta.es (mapa en vivo, 31-12-2026, no oficial)" }
+  }
+};
+
+const FLOTA = [
+  { id:"SER-447", serie:"Serie 447", tipo:"unidad múltiple de cercanías (inferencia)", unidades_en_servicio:34,
+    lineas:["C1","C2","C6"], composicion:"3 coches", plazas_totales:549, longitud_m:"sin dato", velocidad_max_kmh:120,
+    fabricantes:"CAF, Alstom, Siemens, ABB, Adtranz", anios_fabricacion:"1992-2001",
+    situacion:"en servicio en C1, C2 y C6 a agosto de 2026; sustitución progresiva por unidades Civia Serie 465",
+    data_status:"por_confirmar" },
+  { id:"SER-464", serie:"Serie 464 (familia Civia)", tipo:"unidad múltiple de cercanías (inferencia)", unidades_en_servicio:7,
+    lineas:["C1","C2","C6"], composicion:"por confirmar (4 coches según fuente no oficial)", plazas_totales:600, longitud_m:80.3,
+    velocidad_max_kmh:"sin dato", fabricantes:"CAF, Alstom, Siemens, Bombardier", anios_fabricacion:"2004-2010",
+    situacion:"en servicio en C1, C2 y C6 a agosto de 2026; afectada por la sustitución progresiva de la flota por unidades Civia Serie 465",
+    data_status:"por_confirmar" },
+  { id:"SER-465", serie:"Serie 465 (familia Civia)", tipo:"unidad múltiple de cercanías (inferencia)",
+    unidades_previstas_incorporacion:41, incorporadas_desde_agosto_2026:22, previstas_2027:19,
+    lineas:["C1","C2","C6"], composicion:"5 coches articulados", plazas_totales:"sin dato", longitud_m:98.05,
+    velocidad_max_kmh:"sin dato", fabricantes:"Alstom, Vossloh", anios_fabricacion:"2008-2010",
+    procedencia:"núcleo de Cercanías de Madrid",
+    situacion:"incorporación progresiva (22 desde agosto de 2026 y 19 a lo largo de 2027) en sustitución de la flota anterior de C1, C2 y C6",
+    data_status:"por_confirmar" }
+];
+
+const SERVICIOS = [
+  { id:"S-001", linea_id:"C1", sentido:"ida", origen:"València-Estació del Nord", salida:"10:51", llegada:"12:00",
+    dias:["L","M","X","J","V"], modo:"tren", estado:"borrador",
+    paradas:[["València-Estació del Nord","0","0"],["Alfafar-Benetússer","8","5.11"],["Massanassa","11","6.64"],["Catarroja","13","7.66"],["Albal","15","8.51"],["Silla","19","12.2"],["El Romaní","25","18.92"],["Sollana","29","21.96"],["Sueca","37","32.12"],["Cullera","42","37.28"],["Tavernes de la Valldigna","53","49.1"],["Xeraco","59","55.61"],["Gandia","69","62.92"]],
+    notas:`Otros trenes de la C1 no paran en Albal ni en El Romaní; algunos se quedan en Cullera; 3 servicios continúan a Platja i Grau de Gandia (sin dato de hora). Otra fuente da Cullera 11:34. Tren 24223 de los datos GTFS de Renfe. PK (Wikipedia C-1): Nord 0, Alfafar 5,11, Massanassa 6,64, Catarroja 7,66, Albal 8,51, Silla 12,2 (otras tablas: 12,12), El Romaní 18,92, Sollana 21,96, Sueca 32,12, Cullera 37,28, Tavernes 49,1, Xeraco 55,61, Gandia 62,92, Platja i Grau de Gandia sin PK propio (apeadero en ramal de ~3 km desde Gandía, pk 2,5 del ramal Gandía-Puerto).`,
+    fuente:`mapadetrenes.com y trenfiable.es (datos GTFS de Renfe), consulta 2026-12-31; no oficial` },
+
+  { id:"S-002", linea_id:"C2", sentido:"ida", origen:"València-Estació del Nord", salida:"05:35", llegada:"06:45",
+    dias:["L","M","X","J","V"], modo:"tren", estado:"borrador",
+    paradas:[["València-Estació del Nord","0","0"],["Alfafar-Benetússer","8","5.11"],["Massanassa","11","6.64"],["Catarroja","13","7.66"],["Silla","17","12.12"],["Benifaió-Almussafes","24","21.02"],["Algemesí","32","31.22"],["Alzira","37","35.72"],["Carcaixent","40","39.32"],["La Pobla Llarga","44","43.72"],["Lenova-Manuel","49","48.42"],["Xàtiva","58","55.62"],["L'Alcúdia de Crespins","70","66.02"]],
+    notas:`No efectúa parada en Albal; finaliza en L'Alcúdia de Crespins. No llega a Montesa, Vallada ni Moixent: ese tramo se cubre con autobús (obras). Otras fuentes del mismo tren dan Carcaixent 06:15, Xàtiva 06:33. PK (Wikipedia C-2): Nord 0, Alfafar 5,11, Massanassa 6,64, Catarroja 7,66, Albal 8,51, Silla 12,12, Benifaió-Almussafes 21,02, Algemesí 31,22, Alzira 35,72, Carcaixent 39,32, La Pobla Llarga 43,72, Ènova-Manuel 48,42, Xàtiva 55,62 (esquema es: 55,52), L'Alcúdia de Crespins 66,02, Montesa 71,82, Vallada 77,92, Moixent 84,82 (estas tres no las para este tren).`,
+    fuente:`mapadetrenes.com y trenfiable.es (datos GTFS de Renfe), consulta 2026-12-31; no oficial` },
+
+  { id:"S-003", linea_id:"C3", sentido:"ida", origen:"València-La Font de Sant Lluís", salida:"08:05", llegada:"09:04",
+    dias:["L","M","X","J","V"], modo:"tren", estado:"borrador",
+    paradas:[["València-La Font de Sant Lluís","0","0"],["València-Sant Isidre","6","3.41"],["Xirivella-Alqueries","sin dato","5.61"],["Aldaia","15","8.73"],["Loriguilla-Reva","23","18.23"],["Circuit Ricardo Tormo","sin dato","23.53"],["Cheste","sin dato","29.43"],["Chiva","45","38.03"],["Buñol","59","45.73"]],
+    notas:`Cabecera València-La Font de Sant Lluís desde el 30-11-2026 (obras). Para viajar desde València Nord: autobús lanzadera Sant Isidre–Font de Sant Lluís o transbordo con C6/metro. No llega a las estaciones de Buñol a Utiel (autobús). Horas de Xirivella-Alqueries, Circuit Ricardo Tormo y Cheste no disponibles para este tren. Tren C3 València-La Font de Sant Lluís → Buñol. PK (Wikipedia C-3): Nord 0, Font de Sant Lluís 3,8, Sant Isidre 7,21, Xirivella-Alqueries 9,41, Aldaia 12,53, Loriguilla-Reva 22,03, Circuit Ricardo Tormo 27,33, Cheste 33,23, Chiva 41,83, Buñol 49,53. PK de Utiel 92,53 frente a los 85 km declarados como longitud de la línea: discrepancia por confirmar.`,
+    fuente:`trentribe.com (datos GTFS de Renfe), consulta 2026-12-31; no oficial` },
+
+  { id:"S-004", linea_id:"C3", sentido:"vuelta", origen:"Utiel", salida:"05:30", llegada:"06:30",
+    dias:["L","M","X","J","V"], modo:"autobús (plan alternativo)", estado:"borrador",
+    paradas:[["Utiel","0","0"],["San Antonio de Requena","11","7.3"],["Requena","22","12.56"],["El Rebollar","33","19.5"],["Siete Aguas","44","29.9"],["Buñol","60","43"]],
+    notas:`Servicio por carretera que sustituye al tren entre Utiel y Buñol (obras/DANA). Desde Buñol se enlaza con el tren a València. Estación 'Venta Mina' sin hora disponible. Autobús 80015 Utiel → Buñol. PK (Wikipedia C-3): Utiel 92,53, San Antonio de Requena 85,23, Requena 79,97, El Rebollar 73,03, Siete Aguas 62,63, Venta Mina 59,83, Buñol 49,53.`,
+    fuente:`trentribe.com (datos GTFS de Renfe), consulta 2026-12-31; no oficial` },
+
+  { id:"S-005", linea_id:"C5", sentido:"ida", origen:"Puçol", salida:"08:20", llegada:"09:36",
+    dias:["S","D"], modo:"autobús (plan alternativo)", estado:"borrador",
+    paradas:[["Puçol","0","0"],["Sagunt","9","7.13"],["Gilet","16","11.73"],["Estivella-Albalat dels Tarongers","22","15.63"],["Algimia-Ciudad","31","21.13"],["Soneja","42","30.9"],["Segorbe-Ciudad","50","38.34"],["Segorbe-Arrabal","54","40.14"],["Navajas","59","43.69"],["Jérica-Viver","69","51.79"],["Caudiel","76","58.59"]],
+    notas:`Tramo Sagunto–Caudiel suspendido desde el 17-02-2025 por obras: el servicio se presta por autobús con el mismo número de línea. Laborables: Puçol 07:27 → Caudiel 08:43. Entre semana la C5 no llega a València: enlace en Puçol o Sagunt con la C6. Sin dato de los tramos València Nord–Puçol en la C5. Servicio C5 Puçol → Caudiel. PK (Wikipedia C-5): Puçol 22,11 (línea Valencia-Tarragona: 22,5), Sagunt 29,24, Gilet 33,84, Estivella-Albalat dels Tarongers 37,74, Algimia-Ciudad 43,24, Soneja 53,01, Segorbe-Ciudad 60,45, Segorbe-Arrabal 62,25, Navajas 65,8, Jérica-Viver 73,9, Caudiel 80,7. València Nord 0.`,
+    fuente:`horariosvlc.es y trentribe.com (datos GTFS de Renfe), consulta 2026-12-31; no oficial` },
+
+  { id:"S-006", linea_id:"C6", sentido:"ida", origen:"València-Estació del Nord", salida:"11:10", llegada:"12:43",
+    dias:["L","M","X","J","V"], modo:"tren", estado:"borrador",
+    paradas:[["València-Estació del Nord","0","0"],["València-La Font de Sant Lluís","7","3.8"],["València-Cabanyal","13","5.4"],["Roca-Cúper","19","11.9"],["Albuixech","22","13.7"],["Massalfassar","25","15.2"],["El Puig","30","18.8"],["Puçol","35","22.5"],["Sagunt","41","29.2"],["Les Valls","47","34.8"],["Almenara","52","38.9"],["La Llosa","55","41"],["Xilxes","58","43"],["Moncofa","63","47.9"],["Nules-La Vilavella","68","51.6"],["Borriana-Les Alqueries","73","58"],["Vila-real","77","62.2"],["Almassora","81","65.1"],["Castelló de la Plana","93","69.2"]],
+    notas:`Tren 24322 de los datos GTFS de Renfe. Otros trenes de la C6 son semidirectos y no paran en todas las estaciones; entre 12 y 17 paradas intermedias según el tren. 12 trenes diarios continúan hasta Vinaròs (fuera de las estaciones listadas). València Nord → Castelló de la Plana (1 h 33 min, 17 paradas intermedias). PK clásicos de la línea Valencia-Tarragona (línea 600) según Wikipedia y artículos de estación: Nord 0, Font de Sant Lluís 3,8, Cabanyal 5,4, Roca-Cúper 11,9, Albuixech 13,7, Massalfassar 15,2, El Puig 18,8, Puçol 22,5, Sagunt 29,2, Les Valls 34,8, Almenara 38,9, La Llosa 41, Xilxes 43, Moncofa 47,9, Nules-La Vilavella 51,6, Borriana-Les Alqueries 58, Vila-real 62,2, Almassora 65,1, Castelló de la Plana 69,2. Existe otro kilometraje ('nuevo km', Corredor Mediterráneo; esquema de la C-6 en Wikipedia) unos 4 km mayor (Masalfasar 19,293, Puzol 26,642, Sagunto 33,383, Villarreal 66,343, Castellón 73,544) y la longitud de línea figura como 77 km: discrepancia por confirmar. No usar ese otro juego de valores.`,
+    fuente:`mapadetrenes.com y trenfiable.es (datos GTFS de Renfe), consulta 2026-12-31; no oficial` }
+];
+
+/* Puntuallidad: fuentes públicas NO oficiales, consulta 2026-12-31 */
+const PUNT = {
+  instantaneo: {
+    fuente: "jesusiniesta.es (mapa en vivo Cercanías València)",
+    url: "https://jesusiniesta.es/maps/live-train-map-spain/cercanias-valencia",
+    momento: "2026-12-31 08:00 (hora peninsular), 19 trenes en circulación",
+    criterio: "instantáneo; «en hora» según el mapa en vivo del agregador",
+    datos: {
+      C1: { trenes: 5, en_hora: 80, retraso_medio: 3 },
+      C2: { trenes: 5, en_hora: 75, retraso_medio: 2.5 },
+      C3: { trenes: 4, en_hora: 100, retraso_medio: 0 },
+      C6: { trenes: 5, en_hora: 80, retraso_medio: 3 }
+    }
+  },
+  d30: {
+    fuente: "radardetrenes.com (estadísticas de línea, 30 días)",
+    periodo: "2026-11-27 a 2026-12-26 · ambos sentidos",
+    criterio: "puntual = llegada a destino con ≤ 3 min de retraso (criterio Renfe); solo llegadas medidas",
+    datos: {
+      C1: { mediciones: 1735, puntuales: 56.4, retraso_medio: 4.3, cancelaciones: 16, mayor_retraso: 53 },
+      C2: { mediciones: 1932, puntuales: 69.5, retraso_medio: 3.2, cancelaciones: 9, mayor_retraso: 134 },
+      C3: { mediciones: 1412, puntuales: 85.3, retraso_medio: 2.3, cancelaciones: null, mayor_retraso: null },
+      C6: { mediciones: 1505, puntuales: 55.9, retraso_medio: 4.6, cancelaciones: null, mayor_retraso: null }
+    },
+    urls: {
+      C1: "https://radardetrenes.com/cercanias/valencia/linea/c1-gandia-valencia-estacio-del-nord",
+      C2: "https://radardetrenes.com/cercanias/valencia/linea/c2-moixent-mogente-valencia-estacio-del-nord",
+      C3: "https://radardetrenes.com/cercanias/valencia/linea/c3-utiel-valencia-estacio-del-nord",
+      C6: "https://radardetrenes.com/cercanias/valencia/linea/c6-castello-de-la-plana-valencia-estacio-del-nord"
+    }
+  },
+  d30_alt: {
+    fuente: "transportam.cat (criterio «< 5 min»)",
+    criterio: "puntual = trayecto con menos de 5 min de retraso; ventanas distintas por línea",
+    datos: {
+      C1: { puntuales: 84, retraso_medio: 2.4, suprimidos: 1, periodo: "2026-11-28 a 2026-12-27" },
+      C2: { puntuales: 86, retraso_medio: 2, suprimidos: 1, periodo: "2026-11-17 a 2026-12-16" }
+    }
+  },
+  /* --- por sentido (30 días, ≤3 min): fila del destino de cada tabla de radardetrenes --- */
+  porSentido: {
+    fuente: "radardetrenes.com · 30 días (2026-11-27 a 2026-12-26) · por sentido (fila del destino en la tabla de cada sentido) · criterio ≤3 min",
+    C1: {
+      ida:    { destino: "Gandia", mediciones: 749, puntuales: 62.5, retraso_medio: 3.5 },
+      vuelta: { destino: "València-Estació del Nord", mediciones: 900, puntuales: 49.9, retraso_medio: 5.0 }
+    },
+    C2: {
+      ida:    { destino: "L'Alcúdia de Crespins (fin habitual; a Moixent: 76 llegadas · 98,7 % · 1,8 min)", mediciones: 590, puntuales: 63.9, retraso_medio: 3.7 },
+      vuelta: { destino: "València-Estació del Nord", mediciones: 629, puntuales: 61.8, retraso_medio: 4.3 }
+    },
+    C3: {
+      ida:    { destino: "Utiel (autobús; el tren llega a Buñol: 205 llegadas · 93,2 % · 0,8 min)", mediciones: 166, puntuales: 99.4, retraso_medio: 0.1 },
+      vuelta: { destino: "València-Estació del Nord (a Font de Sant Lluís: 40 llegadas · 77,5 % · 2,1 min)", mediciones: 48, puntuales: 54.2, retraso_medio: 7.2 }
+    },
+    C6: {
+      ida:    { destino: "Castelló de la Plana", mediciones: 817, puntuales: 64.4, retraso_medio: 3.7 },
+      vuelta: { destino: "València-Estació del Nord", mediciones: 691, puntuales: 45.9, retraso_medio: 5.5 }
+    }
+  },
+
+  /* --- puntualidad por parada y sentido (30 días, ≤3 min), nombres canónicos = los de horarios.json --- */
+  paradas: {
+    fuente: "radardetrenes.com · 30 días (2026-11-27 a 2026-12-26) · por parada y sentido · criterio ≤3 min · no oficial",
+    C1: {
+      ida: [
+        ["València-Estació del Nord",816,81.9,2.1],["Alfafar-Benetússer",954,92.2,0.8],["Massanassa",825,90.2,1.0],["Catarroja",819,88.6,1.1],
+        ["Albal",444,87.2,1.3],["Silla",830,85.9,1.4],["El Romaní",445,82.0,1.8],["Sollana",817,81.5,1.9],["Sueca",832,75.8,2.4],
+        ["Cullera",829,70.7,2.9],["Tavernes de la Valldigna",842,67.2,3.1],["Xeraco",809,64.9,3.4],["Gandia",749,62.5,3.5]
+      ],
+      vuelta: [
+        ["Gandia",676,91.9,0.8],["Platja i Grau de Gandia",61,90.2,0.4],["Xeraco",871,89.4,1.0],["Tavernes de la Valldigna",749,85.7,1.4],
+        ["Cullera",801,79.7,2.0],["Sueca",806,79.5,2.2],["Sollana",773,75.7,2.5],["El Romaní",425,77.6,2.4],["Silla",772,68.7,3.1],
+        ["Albal",424,73.1,2.8],["Catarroja",785,67.8,3.2],["Massanassa",778,68.3,3.2],["Alfafar-Benetússer",772,68.4,3.2],
+        ["València-Estació del Nord",900,49.9,5.0]
+      ]
+    },
+    C2: {
+      ida: [
+        ["València-Estació del Nord",776,72.3,3.1],["Alfafar-Benetússer",943,89.8,1.0],["Massanassa",788,85.7,1.4],["Catarroja",776,83.2,1.6],
+        ["Albal",388,79.4,2.0],["Silla",778,78.4,2.1],["Benifaió-Almussafes",806,73.1,2.6],["Algemesí",800,65.6,3.1],["Alzira",808,64.6,3.3],
+        ["Carcaixent",785,61.5,3.6],["La Pobla Llarga",781,59.9,3.8],["Lenova-Manuel",788,58.4,3.9],["Xàtiva",864,60.1,4.0],
+        ["Montesa",79,98.7,1.7],["Vallada",76,98.7,1.8],["L'Alcúdia de Crespins",590,63.9,3.7],["Moixent",76,98.7,1.8]
+      ],
+      vuelta: [
+        ["Moixent",304,100.0,0.0],["Lenova-Manuel",590,92.9,0.7],["Xàtiva",663,94.7,0.5],["La Pobla Llarga",562,89.9,0.9],
+        ["Carcaixent",560,88.0,1.1],["Alzira",563,87.6,1.1],["Algemesí",565,84.6,1.4],["L'Alcúdia de Crespins",633,97.2,0.2],
+        ["Benifaió-Almussafes",574,78.9,1.9],["Montesa",304,100.0,0.0],["Vallada",393,100.0,0.0],["Silla",583,78.2,2.0],
+        ["Albal",305,79.3,2.0],["Catarroja",559,75.7,2.3],["Massanassa",560,75.2,2.3],["Alfafar-Benetússer",559,75.3,2.3],
+        ["València-Estació del Nord",629,61.8,4.3]
+      ]
+    },
+    C3: {
+      ida: [
+        ["València-Estació del Nord",35,34.3,4.5],["València-La Font de Sant Lluís",43,88.4,1.2],["València-Sant Isidre",39,82.1,1.5],
+        ["Xirivella-Alqueries",35,71.4,3.0],["Aldaia",36,69.4,3.1],["Loriguilla-Reva",37,67.6,3.3],["Circuit Ricardo Tormo",6,100.0,1.0],
+        ["Cheste",35,62.9,4.1],["Chiva",36,63.9,4.0],["Buñol",205,93.2,0.8],["Siete Aguas",197,99.5,0.1],["El Rebollar",166,99.4,0.1],
+        ["Requena",166,99.4,0.1],["San Antonio de Requena",166,99.4,0.1],["Utiel",166,99.4,0.1]
+      ],
+      vuelta: [
+        ["Utiel",192,100.0,0.0],["San Antonio de Requena",231,100.0,0.0],["Requena",192,100.0,0.0],["El Rebollar",192,100.0,0.0],
+        ["Siete Aguas",192,100.0,0.0],["Buñol",230,99.1,0.1],["Chiva",46,93.5,0.8],["Cheste",38,89.5,1.0],
+        ["Circuit Ricardo Tormo",7,85.7,1.4],["Loriguilla-Reva",38,86.8,1.2],["Aldaia",40,87.5,1.2],["Xirivella-Alqueries",40,85.0,1.5],
+        ["València-Sant Isidre",38,84.2,1.6],["València-La Font de Sant Lluís",40,77.5,2.1],["València-Estació del Nord",48,54.2,7.2]
+      ]
+    },
+    C6: {
+      ida: [
+        ["València-Estació del Nord",701,63.2,3.4],["València-La Font de Sant Lluís",815,89.8,1.0],["València-Cabanyal",743,84.0,1.6],
+        ["Roca-Cúper",393,89.8,1.3],["Albuixech",611,83.3,1.7],["Massalfassar",362,87.0,1.5],["El Puig",615,79.5,2.0],
+        ["Puçol",697,79.6,2.1],["Sagunt",709,76.6,2.3],["Les Valls",363,78.0,2.4],["Almenara",625,70.7,2.9],["La Llosa",361,72.9,2.6],
+        ["Xilxes",614,70.0,2.9],["Moncofa",362,70.7,2.7],["Nules-La Vilavella",721,68.0,3.1],["Borriana-Les Alqueries",627,65.7,3.4],
+        ["Vila-real",734,68.7,3.2],["Almassora",626,65.3,3.5],["Castelló de la Plana",817,64.4,3.7]
+      ],
+      vuelta: [
+        ["Castelló de la Plana",596,94.8,0.7],["Almassora",596,96.8,0.5],["Vila-real",606,94.2,0.7],["Borriana-Les Alqueries",517,92.3,0.9],
+        ["Nules-La Vilavella",602,91.9,0.9],["Moncofa",385,90.6,1.0],["Xilxes",532,85.2,1.5],["La Llosa",391,83.6,1.6],
+        ["Almenara",531,84.4,1.8],["Les Valls",391,81.3,1.9],["Sagunt",601,77.4,2.4],["Puçol",595,71.6,2.9],["El Puig",521,65.1,3.5],
+        ["Massalfassar",386,59.3,4.1],["Albuixech",518,63.9,3.8],["Roca-Cúper",384,57.6,4.4],["València-Cabanyal",603,62.9,3.8],
+        ["València-La Font de Sant Lluís",595,62.7,3.9],["València-Estació del Nord",691,45.9,5.5]
+      ]
+    }
+  }
+};
+
+/* =========================================================================
+   UTILIDADES
+   ========================================================================= */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const LINEAS = ["C1","C2","C3","C4","C5","C6"];
+const esSinDato = v => (v === "sin dato" || v === null || v === undefined);
+
+function grado(pct) {
+  if (esSinDato(pct)) return "nd";
+  if (pct >= 80) return "ok";
+  if (pct >= 60) return "mid";
+  return "bad";
+}
+function etiquetaGrado(g) {
+  return g === "ok" ? "bueno" : g === "mid" ? "medio" : g === "bad" ? "bajo" : "sin dato";
+}
+function seriesDeLinea(linea) {
+  return FLOTA.filter(s => s.lineas.indexOf(linea) >= 0);
+}
+function serviciosDeLinea(linea) {
+  return SERVICIOS.filter(s => s.linea_id === linea);
+}
+function scoreLinea(linea) {
+  const d = PUNT.d30.datos[linea];
+  return d ? d.puntuales : null;
+}
+function scoreSentido(linea, sentido) {
+  const s = PUNT.porSentido[linea];
+  return s && s[sentido] ? s[sentido].puntuales : null;
+}
+function paradaPunt(linea, sentido, estacion) {
+  const t = PUNT.paradas[linea] && PUNT.paradas[linea][sentido];
+  if (!t) return null;
+  const clave = estacion.toLowerCase();
+  for (let i = 0; i < t.length; i++) { if (t[i][0].toLowerCase() === clave) return t[i]; }
+  return null;
+}
+function badgeScore(linea, etiqueta) {
+  const pct = scoreLinea(linea);
+  const g = grado(pct);
+  const txt = esSinDato(pct) ? "sin dato" : (pct.toFixed(1).replace(".", ",") + "/100 · " + etiquetaGrado(g));
+  return '<span class="score ' + g + '" title="Score de línea (30 días, ≤3 min), no del servicio"><span class="punto ' + g + '"></span>' + esc((etiqueta || "Score") + ": " + txt) + "</span>";
+}
+
+/* =========================================================================
+   1. TARJETAS POR LÍNEA
+   ========================================================================= */
+function renderCuadroLineas() {
+  const cont = $("#cards-lineas");
+  let html = "";
+  LINEAS.forEach(linea => {
+    const info = META.lineas[linea] || {};
+    const servs = serviciosDeLinea(linea);
+    const series = seriesDeLinea(linea);
+    const inst = PUNT.instantaneo.datos[linea];
+    const d30 = PUNT.d30.datos[linea];
+    const pct = scoreLinea(linea);
+    const g = grado(pct);
+
+    html += '<div class="card">';
+    html += '<h3><span class="badge line">' + esc(linea) + '</span> ' + esc(info.ruta || "ruta sin dato") + '</h3>';
+
+    html += '<div style="margin:4px 0 8px">' + badgeScore(linea, "Score 30 d") + '</div>';
+
+    html += '<dl class="kv">';
+    html += '<dt>Servicios en el panel</dt><dd>' + (servs.length ? servs.map(s => esc(s.id)).join(", ") : '<span class="muted">ninguno · ' + esc(info.estado || "sin dato") + '</span>') + '</dd>';
+
+    if (series.length) {
+      html += '<dt>Series que operan</dt><dd>' + series.map(s => {
+        const n = s.unidades_en_servicio != null ? (s.unidades_en_servicio + " uds en servicio (ago-2026)")
+          : (s.unidades_previstas_incorporacion + " previstas: " + s.incorporadas_desde_agosto_2026 + " desde ago-2026 + " + s.previstas_2027 + " en 2027");
+        return '<b>' + esc(s.serie) + '</b> — ' + esc(n);
+      }).join("<br>") + '</dd>';
+      html += '<dt>Unidad asignada por servicio</dt><dd><span class="muted">sin dato (no es público)</span></dd>';
+    } else {
+      html += '<dt>Series que operan</dt><dd><span class="muted">sin dato</span> <span class="small muted">(la flota documentada cubre solo C1, C2 y C6)</span></dd>';
+    }
+
+    html += '<dt>Puntualidad 08:00 (31-12)</dt><dd>' + (inst
+      ? esc(inst.en_hora + " % en hora · " + inst.trenes + " trenes · retraso medio " + String(inst.retraso_medio).replace(".", ",") + " min")
+      : '<span class="muted">sin dato</span>') + '</dd>';
+
+    const sd = PUNT.porSentido[linea];
+    if (sd) {
+      [["ida", "ida (→ extremo)"], ["vuelta", "vuelta (→ València)"]].forEach(par => {
+        const x = sd[par[0]], gd = grado(x.puntuales);
+        html += '<dt>30 d · ' + esc(par[1]) + '</dt><dd><span class="punto ' + gd + '"></span><b>'
+          + esc(String(x.puntuales).replace(".", ",") + " %") + '</b> · ' + esc(String(x.retraso_medio).replace(".", ",") + " min · " + x.mediciones + " llegadas")
+          + ' <span class="small muted">→ ' + esc(x.destino) + '</span></dd>';
+      });
+    }
+    html += '<dt>30 d · conjunto (ambos)</dt><dd>' + (d30
+      ? '<span class="punto ' + grado(d30.puntuales) + '"></span><b>' + esc(String(d30.puntuales).replace(".", ",") + " %") + '</b> · ' + esc(String(d30.retraso_medio).replace(".", ",") + " min · " + d30.mediciones + " llegadas medidas")
+      : '<span class="muted">sin dato</span>' + (linea === "C5" ? ' <span class="small muted">(servicio por autobús; sin mediciones)</span>' : "")) + '</dd>';
+
+    html += '<dt>Estado del dato</dt><dd><span class="badge nd">por_confirmar</span></dd>';
+    html += '</dl></div>';
+  });
+  cont.innerHTML = html;
+}
+
+/* =========================================================================
+   2. MATRIZ LÍNEA × SERIE
+   ========================================================================= */
+function renderCruce() {
+  let h = '<table><thead><tr><th>Línea</th>';
+  FLOTA.forEach(s => { h += '<th class="num">' + esc(s.serie) + '</th>'; });
+  h += '<th>Series que la operan</th></tr></thead><tbody>';
+
+  LINEAS.forEach(linea => {
+    h += '<tr><td><span class="badge line">' + esc(linea) + '</span></td>';
+    FLOTA.forEach(s => {
+      if (s.lineas.indexOf(linea) >= 0) {
+        const n = s.unidades_en_servicio != null ? (s.unidades_en_servicio + " uds (ago-2026)") : (s.incorporadas_desde_agosto_2026 + " + " + s.previstas_2027 + " previstas");
+        h += '<td class="num">✔ ' + esc(n) + '</td>';
+      } else {
+        h += '<td class="num muted">—</td>';
+      }
+    });
+    const series = seriesDeLinea(linea);
+    h += '<td>' + (series.length ? esc(series.map(s => s.serie).join(" · ")) : '<span class="muted">sin dato</span>') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  h += '<p class="small muted">Cifras agregadas por serie a agosto de 2026 (Ministerio de Transportes, nota de prensa 18-08-2026; Renfe, FAQ agosto 2026). La asignación de una unidad/serie concreta a un servicio concreto no es pública: <b>sin dato</b>. La flota documentada solo cubre C1, C2 y C6; C3, C4 y C5 → sin dato.</p>';
+  $("#cruce").innerHTML = h;
+}
+
+/* =========================================================================
+   3. SERVICIOS
+   ========================================================================= */
+const ESTADO_FILTRO = { linea: "TODAS", serie: "TODAS", texto: "" };
+
+function renderFiltrosSerie() {
+  const sel = $("#f-serie");
+  let opts = '<option value="TODAS">Todas</option>';
+  FLOTA.forEach(s => {
+    opts += '<option value="' + esc(s.id) + '">' + esc(s.serie) + '</option>';
+  });
+  sel.innerHTML = opts;
+  sel.addEventListener("change", () => { ESTADO_FILTRO.serie = sel.value; renderServicios(); });
+  document.querySelectorAll('.filtros button[data-linea]').forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll('.filtros button[data-linea]').forEach(x => x.classList.remove("act"));
+      b.classList.add("act");
+      ESTADO_FILTRO.linea = b.getAttribute("data-linea");
+      renderServicios();
+    });
+  });
+  let t;
+  $("#f-texto").addEventListener("input", e => {
+    clearTimeout(t);
+    t = setTimeout(() => { ESTADO_FILTRO.texto = e.target.value.trim().toLowerCase(); renderServicios(); }, 150);
+  });
+}
+
+function renderServicios() {
+  const cont = $("#servicios");
+  let html = "";
+  let visibles = 0;
+
+  SERVICIOS.forEach(s => {
+    if (ESTADO_FILTRO.linea !== "TODAS" && s.linea_id !== ESTADO_FILTRO.linea) return;
+
+    const seriesLinea = seriesDeLinea(s.linea_id);
+    if (ESTADO_FILTRO.serie !== "TODAS") {
+      const sSerie = FLOTA.filter(x => x.id === ESTADO_FILTRO.serie)[0];
+      if (!sSerie || sSerie.lineas.indexOf(s.linea_id) < 0) return;
+    }
+
+    const paradas = s.paradas.filter(p => !ESTADO_FILTRO.texto || p[0].toLowerCase().indexOf(ESTADO_FILTRO.texto) >= 0);
+    if (ESTADO_FILTRO.texto && paradas.length === 0) return;
+    visibles++;
+
+    const pct = scoreSentido(s.linea_id, s.sentido);
+    const g = grado(pct);
+    const pctLinea = scoreLinea(s.linea_id);
+    const gLinea = grado(pctLinea);
+    const inst = PUNT.instantaneo.datos[s.linea_id];
+    const esBus = /autob/i.test(s.modo);
+    const dirTxt = s.sentido === "ida" ? "ida" : "vuelta";
+
+    html += '<article class="svc">';
+    html += '<header><div class="svc-title">'
+      + '<span class="badge line">' + esc(s.linea_id) + '</span>'
+      + '<strong>' + esc(s.id) + '</strong>'
+      + '<span class="badge ' + (esBus ? "bus" : "tren") + '">' + esc(s.modo) + '</span>'
+      + '<span class="muted small">' + esc(s.sentido) + ' · ' + esc(s.dias.join(" · ")) + '</span>'
+      + '<span class="badge borrador">' + esc(s.estado) + '</span>'
+      + '</div><div>'
+      + '<span class="score ' + g + '" title="Score del SENTIDO del servicio (30 días, ≤3 min, radardetrenes.com). No hay puntualidad pública del tren concreto."><span class="punto ' + g + '"></span>Score sentido (' + esc(dirTxt) + ') ' + esc(s.linea_id) + ': '
+      + (esSinDato(pct) ? "sin dato" : esc(pct.toFixed(1).replace(".", ",") + "/100 " + etiquetaGrado(g)))
+      + '</span> '
+      + '<span class="badge nd">conjunto línea: ' + (esSinDato(pctLinea) ? "sin dato" : esc(pctLinea.toFixed(1).replace(".", ",") + " %")) + '</span>'
+      + '</div></header>';
+
+    const sdSvc = PUNT.porSentido[s.linea_id] && PUNT.porSentido[s.linea_id][s.sentido];
+    html += '<div class="svc-meta">'
+      + 'Origen (se cuentan desde aquí): <b>' + esc(s.origen) + '</b> · '
+      + 'Horario: <b>' + esc(s.salida) + ' → ' + esc(s.llegada) + '</b> · '
+      + 'Paradas: <b>' + s.paradas.length + '</b> · '
+      + (sdSvc
+        ? 'Sentido ' + esc(dirTxt) + ' (30 d): <b>' + esc(String(sdSvc.puntuales).replace(".", ",") + " % puntuales · " + String(sdSvc.retraso_medio).replace(".", ",") + " min de retraso medio · " + sdSvc.mediciones + " llegadas") + '</b> <span class="muted">' + esc("→ " + sdSvc.destino) + '</span> · '
+        : 'Sentido ' + esc(dirTxt) + ': <b>sin dato</b> <span class="muted">(la fuente no mide este sentido)</span> · ')
+      + 'Tren concreto: <b>sin dato</b> <span class="muted">(no hay estadística pública por tren)</span>'
+      + (inst ? ' · Instantáneo línea ' + esc(s.linea_id) + ': <b>' + esc(inst.en_hora + " % en hora") + '</b> (08:00, 31-12, sin desglose por sentido)' : '')
+      + '</div>';
+
+    if (seriesLinea.length) {
+      html += '<div class="svc-series">Series que operan la línea: '
+        + seriesLinea.map(x => '<span class="badge nd">' + esc(x.serie) + '</span>').join(" ")
+        + ' · <span class="sin">Unidad concreta asignada a este servicio: sin dato</span></div>';
+    } else {
+      html += '<div class="svc-series">Series que operan la línea: <span class="sin">sin dato</span> <span class="muted small">(la flota documentada cubre solo C1, C2 y C6)</span></div>';
+    }
+
+    html += '<div class="tabla-wrap"><table><thead><tr>'
+      + '<th style="width:34px">#</th><th>Estación</th>'
+      + '<th class="num">Minutos desde origen</th><th class="num">Km desde origen</th>'
+      + '<th class="num">Puntualidad de la parada (30 d, este sentido)</th>'
+      + '</tr></thead><tbody>';
+
+    paradas.forEach(p => {
+      const est = p[0], min = p[1], km = p[2];
+      const idx = s.paradas.findIndex(x => x[0] === est && x[1] === min);
+      const esUltima = idx === s.paradas.length - 1;
+      const pp = paradaPunt(s.linea_id, s.sentido, est);
+      const gpp = pp ? grado(pp[2]) : "nd";
+      html += '<tr class="' + (esUltima ? "fin" : "") + '" data-estacion="' + esc(est) + '">'
+        + '<td class="num">' + (idx + 1) + '</td>'
+        + '<td>' + esc(est) + (idx === 0 ? ' <span class="badge">origen</span>' : "") + (esUltima ? ' <span class="badge">destino</span>' : "") + '</td>'
+        + '<td class="num' + (esSinDato(min) ? " nd" : "") + '">' + esc(esSinDato(min) ? "sin dato" : min) + '</td>'
+        + '<td class="num' + (esSinDato(km) ? " nd" : "") + '">' + esc(esSinDato(km) ? "sin dato" : km.replace(".", ",")) + '</td>'
+        + (pp
+          ? '<td class="num"><span class="punto ' + gpp + '"></span>' + esc(String(pp[2]).replace(".", ",") + " %") + ' <span class="muted small">· ' + esc(String(pp[3]).replace(".", ",")) + ' min · ' + pp[1] + ' med.</span></td>'
+          : '<td class="num nd">sin dato</td>')
+        + '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+
+    html += '<details class="notas"><summary>Notas del servicio y fuente</summary>'
+      + '<p><b>Notas:</b> ' + esc(s.notas) + '</p>'
+      + '<p><b>Fuente:</b> ' + esc(s.fuente) + ' · estado: <code>' + esc(s.estado) + '</code> · data_status: <code>por_confirmar</code></p></details>';
+
+    html += '</article>';
+  });
+
+  if (visibles === 0) {
+    html = '<div class="banner">Ningún servicio cumple los filtros seleccionados. Prueba con otra línea, serie o texto.</div>';
+  }
+  cont.innerHTML = html;
+
+  $("#f-cont").textContent = "· " + visibles + " servicio(s) mostrado(s) de " + SERVICIOS.length
+    + " · C4 (fuera de servicio) sin servicios";
+}
+
+/* =========================================================================
+   4. TABLAS DE PUNTUALIDAD
+   ========================================================================= */
+function celdaPct(v) {
+  const g = grado(v);
+  return '<td class="num"><span class="punto ' + g + '"></span>' + (esSinDato(v) ? "sin dato" : esc(String(v).replace(".", ",") + " %")) + '</td>';
+}
+
+function renderPuntualidad() {
+  /* Instantáneo */
+  let h = '<h3>4.2 · Foto instantánea (línea, sin desglose por sentido) · ' + esc(PUNT.instantaneo.momento) + '</h3>';
+  h += '<table><thead><tr><th>Línea</th><th class="num">Trenes circulando</th><th class="num">% en hora</th><th class="num">Retraso medio (min)</th><th>Score (instantáneo)</th></tr></thead><tbody>';
+  LINEAS.forEach(l => {
+    const d = PUNT.instantaneo.datos[l];
+    h += '<tr><td><span class="badge line">' + esc(l) + '</span></td>';
+    if (d) {
+      const g = grado(d.en_hora);
+      h += '<td class="num">' + d.trenes + '</td><td class="num"><span class="punto ' + g + '"></span>' + esc(d.en_hora + " %") + '</td>'
+        + '<td class="num">' + esc(String(d.retraso_medio).replace(".", ",")) + '</td>'
+        + '<td><span class="badge ' + g + '">' + d.en_hora + '/100</span> ' + esc(etiquetaGrado(g)) + '</td>';
+    } else {
+      h += '<td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td><td>' + (l === "C5" ? '<span class="muted">sin dato (servicio por autobús; el mapa no lo sigue)</span>' : '<span class="muted">sin dato</span>') + '</td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table>';
+  h += '<p class="small muted">Fuente: <a href="' + PUNT.instantaneo.url + '" target="_blank" rel="noopener">' + esc(PUNT.instantaneo.fuente) + '</a>, consulta 2026-12-31, no oficial. Es una foto de un instante: no predice el servicio de un tren concreto.</p>';
+  $("#tabla-instantaneo").innerHTML = h;
+
+  /* 30 días radardetrenes */
+  h = '<h3>4.3 · Últimos 30 días · conjunto de la línea · ' + esc(PUNT.d30.periodo) + '</h3>';
+  h += '<table><thead><tr><th>Línea</th><th class="num">Llegadas medidas</th><th class="num">% puntuales (≤3 min)</th><th class="num">Retraso medio (min)</th><th class="num">Cancelaciones notificadas</th><th class="num">Mayor retraso individual</th><th>Score (0–100)</th></tr></thead><tbody>';
+  LINEAS.forEach(l => {
+    const d = PUNT.d30.datos[l];
+    h += '<tr><td><span class="badge line">' + esc(l) + '</span></td>';
+    if (d) {
+      const g = grado(d.puntuales);
+      h += '<td class="num">' + d.mediciones + '</td>'
+        + '<td class="num"><span class="punto ' + g + '"></span>' + esc(String(d.puntuales).replace(".", ",") + " %") + '</td>'
+        + '<td class="num">' + esc(String(d.retraso_medio).replace(".", ",")) + '</td>'
+        + '<td class="num">' + (d.cancelaciones == null ? '<span class="muted">sin dato</span>' : d.cancelaciones) + '</td>'
+        + '<td class="num">' + (d.mayor_retraso == null ? '<span class="muted">sin dato</span>' : esc(d.mayor_retraso + " min")) + '</td>'
+        + '<td><span class="score ' + g + '">' + esc(String(d.puntuales).replace(".", ",")) + '</span> <span class="small muted">' + esc(etiquetaGrado(g)) + '</span></td>';
+    } else {
+      h += '<td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td>'
+        + '<td><span class="badge nd">sin dato</span>' + (l === "C5" ? ' <span class="small muted">(autobús; sin mediciones)</span>' : "") + '</td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table>';
+  h += '<p class="small muted">Fuente: ' + esc(PUNT.d30.fuente) + ' (<a href="' + PUNT.d30.urls.C1 + '" target="_blank" rel="noopener">C1</a> · <a href="' + PUNT.d30.urls.C2 + '" target="_blank" rel="noopener">C2</a> · <a href="' + PUNT.d30.urls.C3 + '" target="_blank" rel="noopener">C3</a> · <a href="' + PUNT.d30.urls.C6 + '" target="_blank" rel="noopener">C6</a>), consulta 2026-12-31, <b>no oficial</b>. Criterio: ' + esc(PUNT.d30.criterio) + '. C4 fuera de servicio.</p>';
+  $("#tabla-30d").innerHTML = h;
+
+  /* 30 días alternativo (<5 min) */
+  h = '<h3>4.4 · Contraste · ' + esc(PUNT.d30_alt.fuente) + '</h3>';
+  h += '<table><thead><tr><th>Línea</th><th class="num">% &lt; 5 min</th><th class="num">Retraso medio (min)</th><th class="num">Suprimidos</th><th>Periodo</th><th>Score (0–100)</th></tr></thead><tbody>';
+  Object.keys(PUNT.d30_alt.datos).forEach(l => {
+    const d = PUNT.d30_alt.datos[l];
+    const g = grado(d.puntuales);
+    h += '<tr><td><span class="badge line">' + esc(l) + '</span></td>'
+      + '<td class="num"><span class="punto ' + g + '"></span>' + esc(d.puntuales + " %") + '</td>'
+      + '<td class="num">' + esc(String(d.retraso_medio).replace(".", ",")) + '</td>'
+      + '<td class="num">' + esc(d.suprimidos + " %") + '</td>'
+      + '<td class="small">' + esc(d.periodo) + '</td>'
+      + '<td><span class="score ' + g + '">' + esc(String(d.puntuales)) + '</span> <span class="small muted">' + esc(etiquetaGrado(g)) + '</span></td></tr>';
+  });
+  h += '</tbody></table>';
+  h += '<p class="small muted">Solo hay datos para C1 y C2; C3, C5 y C6 → <b>sin dato</b> en esta fuente. Criterio: ' + esc(PUNT.d30_alt.criterio) + '. Las ventanas de fechas no coinciden entre líneas; no comparar directamente con 4.3 (criterio ≤3 min).</p>';
+  $("#tabla-30d-alt").innerHTML = h;
+}
+
+/* 4.1 Retrasos por sentido y conjunto */
+function renderSentido() {
+  let h = '<h3>4.1 · Retrasos por sentido y conjunto · 30 días (2026‑11‑27 a 2026‑12‑26, ≤3 min)</h3>';
+  h += '<table><thead><tr><th>Línea</th><th>Sentido</th><th>Destino de referencia</th><th class="num">Llegadas medidas</th><th class="num">% puntuales</th><th class="num">Retraso medio (min)</th><th>Score</th></tr></thead><tbody>';
+  LINEAS.forEach(l => {
+    const conj = PUNT.d30.datos[l];
+    const sd = PUNT.porSentido[l];
+    if (!sd) {
+      h += '<tr><td><span class="badge line">' + esc(l) + '</span></td><td>ambos</td><td class="muted">sin dato</td>'
+        + '<td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td>'
+        + '<td><span class="badge nd">sin dato</span>' + (l === "C5" ? ' <span class="small muted">(autobús, sin mediciones)</span>' : "") + '</td></tr>';
+      return;
+    }
+    [["ida", "Ida (desde València)"], ["vuelta", "Vuelta (hacia València)"]].forEach(dir => {
+      const x = sd[dir[0]], gd = grado(x.puntuales);
+      h += '<tr><td><span class="badge line">' + esc(l) + '</span></td><td><b>' + esc(dir[1]) + '</b></td><td>' + esc(x.destino) + '</td>'
+        + '<td class="num">' + x.mediciones + '</td>'
+        + '<td class="num"><span class="punto ' + gd + '"></span>' + esc(String(x.puntuales).replace(".", ",") + " %") + '</td>'
+        + '<td class="num">' + esc(String(x.retraso_medio).replace(".", ",")) + '</td>'
+        + '<td><span class="score ' + gd + '">' + esc(String(x.puntuales).replace(".", ",")) + '</span> <span class="small muted">' + esc(etiquetaGrado(gd)) + '</span></td></tr>';
+    });
+    if (conj) {
+      const gc = grado(conj.puntuales);
+      h += '<tr style="background:#f3f7fb"><td></td><td><b>Conjunto (ambos sentidos)</b></td><td class="muted">toda la línea</td>'
+        + '<td class="num"><b>' + conj.mediciones + '</b></td>'
+        + '<td class="num"><span class="punto ' + gc + '"></span><b>' + esc(String(conj.puntuales).replace(".", ",") + " %") + '</b></td>'
+        + '<td class="num"><b>' + esc(String(conj.retraso_medio).replace(".", ",")) + '</b></td>'
+        + '<td><span class="score ' + gc + '">' + esc(String(conj.puntuales).replace(".", ",")) + '</span> <span class="small muted">' + esc(etiquetaGrado(gc)) + '</span></td></tr>';
+    }
+  });
+  h += '</tbody></table>';
+  h += '<p class="small muted">Fuente: radardetrenes.com, 30 días (2026‑11‑27 a 2026‑12‑26), criterio ≤3 min, consulta 2026‑12‑31, <b>no oficial</b>. '
+    + '<b>Ida</b> = desde València hacia el extremo de la línea; <b>vuelta</b> = hacia València. Las cifras por sentido son las llegadas medidas en la estación de destino de la tabla publicada para ese sentido; '
+    + 'el <b>conjunto</b> es el total de la línea (todas las llegadas a destino medidas, incluidas las de trenes que acaban en estaciones intermedias: C1 749+900 = 1649 frente a 1735; C2 590+629 = 1219 frente a 1932; C3 166+48 = 214 frente a 1412; C6 817+691 = 1508 frente a 1505), por lo que las sumas no cuadran exactamente. '
+    + 'C3: el sentido «ida» termina en Utiel en <b>autobús</b> (el tren llega a Buñol) y el «vuelta» tiene pocas mediciones en València Nord (48) tras el cambio de cabecera a Font de Sant Lluís. '
+    + 'La foto instantánea de las 08:00 (4.2) es por línea y <b>no</b> trae desglose por sentido.</p>';
+  $("#tabla-sentido").innerHTML = h;
+}
+
+/* 4.5 Puntualidad por parada y sentido */
+function renderParadasSentido() {
+  let h = '<p class="small muted">' + esc(PUNT.paradas.fuente) + ' · <b>llegadas puntuales medidas en cada parada, separadas por sentido</b>. '
+    + 'Solo C1, C2, C3 y C6; C5 (autobús) sin dato. En C6 la fuente agrupa «Massalfassar‑Albuixech» en algunas filas y sus tablas incluyen paradas fuera de nuestra lista (Vinaròs, Benicarló, Alcalà de Xivert, Torreblanca, Oropesa, Benicàssim), que no se muestran. '
+    + 'En C3 las paradas de Utiel a Buñol del sentido «ida» son autobús.</p>';
+  ["C1", "C2", "C3", "C6"].forEach(l => {
+    const p = PUNT.paradas[l];
+    [["ida", "Ida · desde València hacia el extremo"], ["vuelta", "Vuelta · hacia València"]].forEach(dir => {
+      h += '<h4 style="margin:12px 0 4px;font-size:14px"><span class="badge line">' + esc(l) + '</span> ' + esc(dir[1]) + '</h4>';
+      h += '<table><thead><tr><th>Estación</th><th class="num">Mediciones</th><th class="num">% puntuales</th><th class="num">Retraso medio (min)</th></tr></thead><tbody>';
+      p[dir[0]].forEach(f => {
+        const gf = grado(f[2]);
+        h += '<tr><td>' + esc(f[0]) + '</td><td class="num">' + f[1] + '</td>'
+          + '<td class="num"><span class="punto ' + gf + '"></span>' + esc(String(f[2]).replace(".", ",") + " %") + '</td>'
+          + '<td class="num">' + esc(String(f[3]).replace(".", ",")) + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    });
+  });
+  $("#tabla-paradas-sentido").innerHTML = h;
+}
+
+/* =========================================================================
+   6. TRAZABILIDAD
+   ========================================================================= */
+function renderMeta() {
+  const filas = [
+    ["Panel", "reports/briefings/app-horarios-flota/index.html", "generado 2026-12-31; archivo único, sin red", "—"],
+    ["Horarios y paradas", META.horarios.archivo, "v" + META.horarios.version + " · updated_at " + META.horarios.updated_at, META.horarios.data_status],
+    ["Flota", META.flota.archivo, "updated_at " + META.flota.updated_at + " · 'unidades' vacío", META.flota.data_status],
+    ["Frescura del panel", "datos escritos dentro del HTML (estáticos)", "generado 2026-12-31 · NO es tiempo real · no se actualiza al abrir", "estático"],
+    ["Puntualidad instantánea", PUNT.instantaneo.fuente, PUNT.instantaneo.momento, "no oficial · por_confirmar"],
+    ["Puntualidad 30 días (conjunto)", PUNT.d30.fuente, PUNT.d30.periodo, "no oficial · por_confirmar"],
+    ["Puntualidad 30 días (por sentido)", PUNT.porSentido.fuente, PUNT.d30.periodo, "no oficial · por_confirmar"],
+    ["Puntualidad contraste", PUNT.d30_alt.fuente, "C1: " + PUNT.d30_alt.datos.C1.periodo + " · C2: " + PUNT.d30_alt.datos.C2.periodo, "no oficial · por_confirmar"],
+    ["Puntualidad por parada y sentido", PUNT.paradas.fuente, "C1, C2, C3 y C6 · " + PUNT.d30.periodo, "no oficial · por_confirmar"],
+    ["Fuentes oficiales", "ninguna conectada en directo", "enlaces en la sección 5", "—"]
+  ];
+  let h = '<table><thead><tr><th>Elemento</th><th>Archivo / fuente</th><th>Versión / periodo</th><th>Estado</th></tr></thead><tbody>';
+  filas.forEach(f => {
+    h += '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td><td>' + esc(f[2]) + '</td><td>' + esc(f[3]) + '</td></tr>';
+  });
+  h += '</tbody></table>';
+
+  h += '<h3>Criterio de cálculo de minutos y km (de <code>horarios.json</code>)</h3>';
+  h += '<p class="small">' + esc(META.horarios.criterio) + '</p>';
+  h += '<h3>Notas de horarios</h3><p class="small">' + esc(META.horarios.notas) + '</p>';
+  h += '<h3>Fuente de horarios (íntegra)</h3><p class="small">' + esc(META.horarios.fuente) + '</p>';
+  h += '<h3>Fuente de flota (íntegra)</h3><p class="small">' + esc(META.flota.fuente) + '</p>';
+  $("#tabla-meta").innerHTML = h;
+}
+
+/* =========================================================================
+   PRUEBA MANUAL DE ENDPOINT (opt-in, no altera datos)
+   ========================================================================= */
+function initPruebaFuente() {
+  const btn = $("#btn-probar"), input = $("#url-fuente"), out = $("#res-fuente");
+  btn.addEventListener("click", async () => {
+    const url = input.value.trim();
+    out.textContent = "Probando… (nota: en local, CORS suele bloquear la petición)";
+    if (!url) { out.textContent = "Introduce una URL."; return; }
+    if (!/^https?:\/\//i.test(url)) { out.textContent = "La URL debe empezar por http:// o https://"; return; }
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json, text/plain, */*" } });
+      clearTimeout(to);
+      const txt = await r.text();
+      let extra = "";
+      try {
+        const j = JSON.parse(txt);
+        extra = " · JSON válido · tipo: " + (Array.isArray(j) ? "array de " + j.length : "objeto con claves: " + Object.keys(j).slice(0, 12).join(", "));
+      } catch (e) {
+        extra = " · no es JSON parseable · primeros 200 caracteres: " + txt.slice(0, 200).replace(/\s+/g, " ");
+      }
+      out.textContent = "HTTP " + r.status + " " + r.statusText + " · " + txt.length + " bytes" + extra + "\n\nNo se ha modificado ningún dato del panel. Para incorporar datos oficiales hay que descargarlos, validarlos y pasarlos por los subagentes lineas-horarios / flotas.";
+    } catch (err) {
+      clearTimeout(to);
+      out.textContent = "Error: " + (err && err.name === "AbortError" ? "tiempo de espera agotado (8 s)" : (err && err.message ? err.message : String(err)))
+        + "\n\nEsperable en local: CORS y ausencia de red. No se ha modificado ningún dato del panel.";
+    }
+  });
+}
+
+/* =========================================================================
+   ARRANQUE
+   ========================================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  renderCuadroLineas();
+  renderCruce();
+  renderFiltrosSerie();
+  renderServicios();
+  renderSentido();
+  renderPuntualidad();
+  renderParadasSentido();
+  renderMeta();
+  initPruebaFuente();
+});
+</script>
+</body>
+</html>

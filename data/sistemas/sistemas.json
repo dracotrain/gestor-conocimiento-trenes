@@ -1,0 +1,77 @@
+{
+  "data_status": "ejemplo",
+  "updated_at": "2026-12-31",
+  "source": "Inventario ficticio de ejemplo del proyecto; las descripciones son genéricas y no representan arquitecturas reales.",
+  "sistemas": [
+    {
+      "id": "SIS-001",
+      "nombre": "Protección automática del tren (ejemplo)",
+      "categoria": "señalización",
+      "ambito": "embarcado",
+      "funcion": "Supervisión genérica de ejemplo; no describe una arquitectura real.",
+      "criticidad": "alta",
+      "version": "1.0-ejemplo",
+      "estado": "operativo",
+      "interfaces": ["SIS-002"],
+      "documentacion": "sin documento oficial adjunto",
+      "clasificacion_datos": "interno",
+      "notas": "Sistema ficticio de ejemplo; no usar para decisiones técnicas ni de seguridad."
+    },
+    {
+      "id": "SIS-002",
+      "nombre": "Registrador de eventos (ejemplo)",
+      "categoria": "registrador",
+      "ambito": "embarcado",
+      "funcion": "Registro genérico de eventos de marcha de ejemplo.",
+      "criticidad": "media",
+      "version": "1.0-ejemplo",
+      "estado": "operativo",
+      "interfaces": ["SIS-001"],
+      "documentacion": "sin documento oficial adjunto",
+      "clasificacion_datos": "interno",
+      "notas": "Sistema ficticio de ejemplo."
+    },
+    {
+      "id": "SIS-003",
+      "nombre": "Información al viajero (ejemplo)",
+      "categoria": "información_viajero",
+      "ambito": "mixto",
+      "funcion": "Paneles y megafonía de ejemplo.",
+      "criticidad": "media",
+      "version": "2.1-ejemplo",
+      "estado": "en_pruebas",
+      "interfaces": ["SIS-004"],
+      "documentacion": "nota interna ficticia sin adjuntar",
+      "clasificacion_datos": "interno",
+      "notas": "Sistema ficticio de ejemplo."
+    },
+    {
+      "id": "SIS-004",
+      "nombre": "Telemática embarcada (ejemplo)",
+      "categoria": "telemetría",
+      "ambito": "embarcado",
+      "funcion": "Envío de datos de estado de ejemplo.",
+      "criticidad": "media",
+      "version": "1.2-ejemplo",
+      "estado": "operativo",
+      "interfaces": ["SIS-003"],
+      "documentacion": "sin documento oficial adjunto",
+      "clasificacion_datos": "interno",
+      "notas": "Sistema ficticio de ejemplo; no incluye configuración real ni credenciales."
+    },
+    {
+      "id": "SIS-005",
+      "nombre": "Radio tren-tierra (ejemplo)",
+      "categoria": "comunicaciones",
+      "ambito": "embarcado",
+      "funcion": "Comunicaciones de voz de ejemplo.",
+      "criticidad": "alta",
+      "version": "1.0-ejemplo",
+      "estado": "operativo",
+      "interfaces": [],
+      "documentacion": "sin documento oficial adjunto",
+      "clasificacion_datos": "interno",
+      "notas": "Sistema ficticio de ejemplo."
+    }
+  ]
+}

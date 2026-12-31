@@ -1,0 +1,7 @@
+{
+  "data_status": "por_confirmar",
+  "updated_at": "2026-12-31",
+  "source": "Sin componentes registrados a 2026-12-31: se retiraron los 6 registros ficticios de ejemplo (C-001..C-006). No hay información pública de componentes por unidad o serie para las líneas C1/C2/C6 de Cercanías de Valencia: sin dato. Los datos públicos disponibles son agregados por serie y están en data/flota/maquinas.json, array 'flota_series'.",
+  "nota_alcance": "Sin componentes registrados a 2026-12-31; se retiraron los 6 registros ficticios de ejemplo. No hay información pública de componentes (bogies, pantógrafos, motores, convertidores, etc.) por unidad o serie para la flota de Cercanías de Valencia (C1, C2, C6): sin dato. Los datos públicos reales disponibles son agregados por serie y están en data/flota/maquinas.json, array 'flota_series' (estado 'por_confirmar').",
+  "componentes": []
+}

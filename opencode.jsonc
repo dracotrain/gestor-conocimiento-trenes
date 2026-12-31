@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Agente principal por defecto: el gestor de conocimiento ferroviario (orquestador).
+  "default_agent": "gestor-trenes",
+
+  // Referencias nombradas que se pueden adjuntar desde el cliente.
+  "references": {
+    "kb-trenes": {
+      "path": "./docs/kb",
+      "description": "Base de conocimiento de gestión ferroviaria: metodología, flotas, líneas y horarios, circulación, sistemas y gobernanza."
+    },
+    "gobernanza": {
+      "path": "./governance",
+      "description": "Guardrails y catálogo de evals ajustables por el propietario del workspace."
+    }
+  }
+
+  // Sin servidores MCP por defecto: el proyecto funciona en local.
+  // Si en el futuro se conecta uno, se aplican los mínimos de GOVERNANCE.md §2.6 y §2.7.
+}

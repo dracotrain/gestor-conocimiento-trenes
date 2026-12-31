@@ -1,0 +1,57 @@
+{
+  "data_status": "ejemplo",
+  "updated_at": "2026-12-31",
+  "source": "Registro ficticio de ejemplo del proyecto; no es un registro oficial de circulación ni contiene datos en tiempo real. 2026-12-31: retiradas las referencias a unidades ficticias de flota; asignación de unidad sin dato. 2026-12-31: retiradas las referencias a líneas/servicios ficticios L-01..L-03 y S-001..S-005 al sustituirse en data/lineas/ por datos públicos de Cercanías València (estado por_confirmar); línea/servicio de referencia sin asignar.",
+  "servicios_programados": [
+    {
+      "id": "SP-001",
+      "fecha": "2026-12-30",
+      "estado": "programado",
+      "notas": "Registro ficticio de ejemplo. Asignación de unidad: sin dato. Línea/servicio de referencia de los datos ficticios retirados el 2026-12-31; referencia sin asignar."
+    },
+    {
+      "id": "SP-002",
+      "fecha": "2026-12-30",
+      "estado": "realizado",
+      "notas": "Registro ficticio de ejemplo. Asignación de unidad: sin dato. Línea/servicio de referencia de los datos ficticios retirados el 2026-12-31; referencia sin asignar."
+    },
+    {
+      "id": "SP-003",
+      "fecha": "2026-12-30",
+      "estado": "retrasado",
+      "notas": "Retraso simulado de ejemplo. Asignación de unidad: sin dato. Línea/servicio de referencia de los datos ficticios retirados el 2026-12-31; referencia sin asignar."
+    }
+  ],
+  "incidencias": [
+    {
+      "id": "INC-EJ-001",
+      "fecha": "2026-12-30",
+      "tipo": "retraso",
+      "descripcion": "Retraso ficticio de ejemplo por incidencia simulada en infraestructura.",
+      "retraso_min": 12,
+      "estado": "cerrada",
+      "acciones": "Registro de ejemplo; no usar para análisis real.",
+      "notas": "Dato ficticio. Línea/servicio de referencia de los datos ficticios retirados el 2026-12-31; referencia sin asignar."
+    },
+    {
+      "id": "INC-EJ-002",
+      "fecha": "2026-12-30",
+      "tipo": "otro",
+      "descripcion": "Incidencia ficticia de ejemplo sin impacto significativo.",
+      "retraso_min": 0,
+      "estado": "cerrada",
+      "acciones": "Registro de ejemplo.",
+      "notas": "Dato ficticio. Línea/servicio de referencia de los datos ficticios retirados el 2026-12-31; referencia sin asignar."
+    }
+  ],
+  "restricciones": [
+    {
+      "id": "R-EJ-001",
+      "descripcion": "Restricción ficticia de ejemplo; sin validez operativa.",
+      "inicio": "2026-12-30",
+      "fin": "2026-12-31",
+      "estado": "ejemplo",
+      "notas": "Registro ficticio de ejemplo. Línea de referencia de los datos ficticios retirada el 2026-12-31; referencia sin asignar."
+    }
+  ]
+}

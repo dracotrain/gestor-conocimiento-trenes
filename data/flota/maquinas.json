@@ -1,0 +1,134 @@
+{
+  "data_status": "por_confirmar",
+  "updated_at": "2026-12-31",
+  "source": "Contiene únicamente el array 'flota_series' con cifras AGREGADAS por serie del núcleo de Cercanías de Valencia (líneas C1, C2 y C6) a agosto de 2026, tomadas de fuentes públicas: Ministerio de Transportes y Movilidad Sostenible (nota de prensa 18-08-2026), Renfe (sala de prensa, agosto 2026, FAQ sobre los trenes que se incorporan a Cercanías Valencia), documento del Ministerio sobre la Serie 465, y fuentes NO oficiales de contraste (Wikipedia y Railin.net) consultadas el 2026-12-31. A 2026-12-31 se retiraron las unidades ficticias de ejemplo (M-001..M-004) y el array 'unidades' queda vacío. No existen datos públicos de unidades individuales (número de unidad, kilometraje, mantenimiento, base o depósito, reparto por línea): «sin dato».",
+  "flota_series": [
+    {
+      "id": "SER-447",
+      "serie": "Serie 447",
+      "tipo": "unidad múltiple de cercanías",
+      "unidades_en_servicio": 34,
+      "lineas": ["C1", "C2", "C6"],
+      "composicion": "3 coches",
+      "plazas_totales": 549,
+      "longitud_m": "sin dato",
+      "velocidad_max_kmh": 120,
+      "fabricantes": ["CAF", "Alstom", "Siemens", "ABB", "Adtranz"],
+      "anios_fabricacion": "1992-2001",
+      "unidades_fabricadas_serie": 183,
+      "situacion": "en servicio en C1, C2 y C6 a agosto de 2026; sustitución progresiva por unidades Civia Serie 465",
+      "data_status": "por_confirmar",
+      "fuentes": [
+        {
+          "nombre": "Ministerio de Transportes y Movilidad Sostenible, nota de prensa 18-08-2026: «Transportes incrementa un 30% la capacidad en las líneas C1, C2 y C6 de Cercanías Valencia con la modernización de su flota»",
+          "url": "https://transportes.gob.es/ministerio/comunicacion/sala-prensa/mar-18082026-1247",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Renfe, sala de prensa (agosto 2026): «Preguntas y respuestas sobre los trenes que se incorporan a Cercanías Valencia»",
+          "url": "https://grupo.renfe.com/es/es/sala-de-prensa/noticias/2026/08/preguntas-y-respuestas-sobre-la-mejora-de-la-capacidad-de-cercan",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Wikipedia: «Serie 447 de Renfe»",
+          "url": "sin dato",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "no oficial"
+        }
+      ],
+      "notas": "Cifra de 34 unidades en servicio en C1/C2/C6 a agosto de 2026 (dato agregado de prensa oficial y FAQ de Renfe). DISCREPANCIAS por confirmar: otra fuente indica velocidad máxima de 160 km/h (aquí se recoge 120 km/h) y otra indica años de fabricación 1992-1994 (aquí se recoge 1992-2001). Sin dato: tipo de tracción declarado en la fuente, longitud, número de unidades individuales, kilometraje, mantenimiento, base/depósito y reparto por línea. El tipo «unidad múltiple de cercanías» es una inferencia a partir de operar en líneas electrificadas; la tracción no se declara en las fuentes consultadas."
+    },
+    {
+      "id": "SER-464",
+      "serie": "Serie 464 (familia Civia)",
+      "tipo": "unidad múltiple de cercanías",
+      "unidades_en_servicio": 7,
+      "lineas": ["C1", "C2", "C6"],
+      "composicion": "por confirmar (4 coches según fuente no oficial; la descripción oficial de prensa —«dos coches con cabina, un remolque de piso bajo…»— es ambigua)",
+      "plazas_totales": 600,
+      "longitud_m": 80.3,
+      "velocidad_max_kmh": "sin dato",
+      "fabricantes": ["CAF", "Alstom", "Siemens", "Bombardier"],
+      "anios_fabricacion": "2004-2010",
+      "situacion": "en servicio en C1, C2 y C6 a agosto de 2026; afectada por la sustitución progresiva de la flota por unidades Civia Serie 465",
+      "data_status": "por_confirmar",
+      "fuentes": [
+        {
+          "nombre": "Renfe, sala de prensa (agosto 2026): «Preguntas y respuestas sobre los trenes que se incorporan a Cercanías Valencia»",
+          "url": "https://grupo.renfe.com/es/es/sala-de-prensa/noticias/2026/08/preguntas-y-respuestas-sobre-la-mejora-de-la-capacidad-de-cercan",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Ministerio de Transportes y Movilidad Sostenible, nota de prensa 18-08-2026: «Transportes incrementa un 30% la capacidad en las líneas C1, C2 y C6 de Cercanías Valencia con la modernización de su flota»",
+          "url": "https://transportes.gob.es/ministerio/comunicacion/sala-prensa/mar-18082026-1247",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Wikipedia: «Civia»",
+          "url": "sin dato",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "no oficial"
+        },
+        {
+          "nombre": "Railin.net (prensa especializada): Serie 464 con 600 plazas",
+          "url": "sin dato",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "no oficial"
+        }
+      ],
+      "notas": "Cifra de 7 unidades en servicio en C1/C2/C6 a agosto de 2026 (dato agregado de prensa oficial y FAQ de Renfe). Composición por confirmar: 4 coches según fuente no oficial frente a la descripción ambigua de prensa oficial. Sin dato: velocidad máxima, número de unidades individuales, kilometraje, mantenimiento, base/depósito y reparto por línea. El tipo «unidad múltiple de cercanías» es una inferencia a partir de operar en líneas electrificadas; la tracción no se declara en las fuentes consultadas."
+    },
+    {
+      "id": "SER-465",
+      "serie": "Serie 465 (familia Civia)",
+      "tipo": "unidad múltiple de cercanías",
+      "unidades_previstas_incorporacion": 41,
+      "detalle_incorporacion": {
+        "incorporadas_desde_agosto_2026": 22,
+        "previstas_2027": 19
+      },
+      "lineas": ["C1", "C2", "C6"],
+      "composicion": "5 coches articulados",
+      "plazas_totales": "sin dato",
+      "longitud_m": 98.05,
+      "velocidad_max_kmh": "sin dato",
+      "fabricantes": ["Alstom", "Vossloh"],
+      "anios_fabricacion": "2008-2010",
+      "procedencia": "núcleo de Cercanías de Madrid",
+      "situacion": "incorporación progresiva (22 desde agosto de 2026 y 19 a lo largo de 2027) en sustitución de la flota anterior de C1, C2 y C6",
+      "data_status": "por_confirmar",
+      "fuentes": [
+        {
+          "nombre": "Renfe, sala de prensa (agosto 2026): «Preguntas y respuestas sobre los trenes que se incorporan a Cercanías Valencia»",
+          "url": "https://grupo.renfe.com/es/es/sala-de-prensa/noticias/2026/08/preguntas-y-respuestas-sobre-la-mejora-de-la-capacidad-de-cercan",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Ministerio de Transportes y Movilidad Sostenible, documento sobre la Serie 465 (5 coches articulados, 98,05 m, Alstom/Vossloh, 2008-2010)",
+          "url": "https://transportes.gob.es/recursos_mfom/paginabasica/recursos/191217-170728-if-sn_ciaf.pdf",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Ministerio de Transportes y Movilidad Sostenible, nota de prensa 18-08-2026: «Transportes incrementa un 30% la capacidad en las líneas C1, C2 y C6 de Cercanías Valencia con la modernización de su flota»",
+          "url": "https://transportes.gob.es/ministerio/comunicacion/sala-prensa/mar-18082026-1247",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "oficial"
+        },
+        {
+          "nombre": "Railin.net (prensa especializada): Serie 465 de cinco coches y 98 m",
+          "url": "sin dato",
+          "fecha_consulta": "2026-12-31",
+          "caracter": "no oficial"
+        }
+      ],
+      "notas": "41 unidades previstas en total (22 incorporadas desde agosto de 2026 y 19 a lo largo de 2027) según la FAQ de Renfe de agosto de 2026; proceden del núcleo de Madrid. Sin dato: plazas totales, velocidad máxima, número de unidad individual de cada tren, kilometraje, mantenimiento, base/depósito, reparto por línea y fecha exacta de cada incorporación. El tipo «unidad múltiple de cercanías» es una inferencia a partir de operar en líneas electrificadas; la tracción no se declara en las fuentes consultadas."
+    }
+  ],
+  "unidades": []
+}
